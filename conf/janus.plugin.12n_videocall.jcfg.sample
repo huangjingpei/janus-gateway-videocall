@@ -1,0 +1,12 @@
+# Configuration file for the 1-to-N videocall plugin (signaling only)
+#
+# This plugin implements a 1-to-N signaling-only video call:
+# one caller can simultaneously invite multiple callees; as soon as
+# any one of them accepts, the remaining pending invitations are
+# automatically cancelled.
+#
+# events = true|false, whether events should be sent to event handlers
+
+general: {
+	#events = false
+}

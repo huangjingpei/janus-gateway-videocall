@@ -181,6 +181,12 @@ AC_ARG_ENABLE([all-plugins],
                      [enable_plugin_textroom=no])
                AS_IF([test "x$enable_plugin_videocall" != "xyes"],
                      [enable_plugin_videocall=no])
+              AS_IF([test "x$enable_plugin_p2p_videocall" != "xyes"],
+                     [enable_plugin_p2p_videocall=no])
+               AS_IF([test "x$enable_plugin_12n_videocall" != "xyes"],
+                     [enable_plugin_12n_videocall=no])
+               AS_IF([test "x$enable_plugin_n21_videocall" != "xyes"],
+                     [enable_plugin_n21_videocall=no])
                AS_IF([test "x$enable_plugin_videoroom" != "xyes"],
                      [enable_plugin_videoroom=no])
               ],
@@ -758,6 +764,28 @@ AC_ARG_ENABLE([plugin-videocall],
                      [enable_plugin_videocall=no])],
               [enable_plugin_videocall=yes])
 
+AC_ARG_ENABLE([plugin-p2p_videocall],
+              [AS_HELP_STRING([--disable-plugin-p2p_videocall],
+                              [Disable P2P videocall plugin])],
+              [AS_IF([test "x$enable_plugin_p2p_videocall" != "xyes"],
+                     [enable_plugin_p2p_videocall=no])],
+              [enable_plugin_p2p_videocall=yes])
+
+AC_ARG_ENABLE([plugin-12n_videocall],
+              [AS_HELP_STRING([--disable-plugin-12n_videocall],
+                              [Disable 1-to-N videocall plugin])],
+              [AS_IF([test "x$enable_plugin_12n_videocall" != "xyes"],
+                     [enable_plugin_12n_videocall=no])],
+              [enable_plugin_12n_videocall=yes])
+
+AC_ARG_ENABLE([plugin-n21_videocall],
+              [AS_HELP_STRING([--disable-plugin-n21_videocall],
+                              [Disable N-to-1 queued videocall plugin])],
+              [AS_IF([test "x$enable_plugin_n21_videocall" != "xyes"],
+                     [enable_plugin_n21_videocall=no])],
+              [enable_plugin_n21_videocall=yes])
+
+
 AC_ARG_ENABLE([plugin-videoroom],
               [AS_HELP_STRING([--disable-plugin-videoroom],
                               [Disable videoroom plugin])],
@@ -862,6 +890,9 @@ AM_CONDITIONAL([ENABLE_PLUGIN_SIP], [test "x$enable_plugin_sip" = "xyes"])
 AM_CONDITIONAL([ENABLE_PLUGIN_NOSIP], [test "x$enable_plugin_nosip" = "xyes"])
 AM_CONDITIONAL([ENABLE_PLUGIN_STREAMING], [test "x$enable_plugin_streaming" = "xyes"])
 AM_CONDITIONAL([ENABLE_PLUGIN_VIDEOCALL], [test "x$enable_plugin_videocall" = "xyes"])
+AM_CONDITIONAL([ENABLE_PLUGIN_P2P_VIDEOCALL], [test "x$enable_plugin_p2p_videocall" = "xyes"])
+AM_CONDITIONAL([ENABLE_PLUGIN_12N_VIDEOCALL], [test "x$enable_plugin_12n_videocall" = "xyes"])
+AM_CONDITIONAL([ENABLE_PLUGIN_N21_VIDEOCALL], [test "x$enable_plugin_n21_videocall" = "xyes"])
 AM_CONDITIONAL([ENABLE_PLUGIN_VIDEOROOM], [test "x$enable_plugin_videoroom" = "xyes"])
 AM_CONDITIONAL([ENABLE_PLUGIN_TEXTROOM], [test "x$enable_plugin_textroom" = "xyes"])
 
@@ -1055,6 +1086,15 @@ AM_COND_IF([ENABLE_PLUGIN_STREAMING],
 AM_COND_IF([ENABLE_PLUGIN_VIDEOCALL],
 	[echo "    Video Call:            yes"],
 	[echo "    Video Call:            no"])
+AM_COND_IF([ENABLE_PLUGIN_P2P_VIDEOCALL],
+	[echo "    P2P Video Call:        yes"],
+	[echo "    P2P Video Call:        no"])
+AM_COND_IF([ENABLE_PLUGIN_12N_VIDEOCALL],
+	[echo "    1-to-N Video Call:     yes"],
+	[echo "    1-to-N Video Call:     no"])
+AM_COND_IF([ENABLE_PLUGIN_N21_VIDEOCALL],
+	[echo "    N-to-1 Video Call:     yes"],
+	[echo "    N-to-1 Video Call:     no"])
 AM_COND_IF([ENABLE_PLUGIN_SIP],
 	[echo "    SIP Gateway:           yes"],
 	[echo "    SIP Gateway:           no"])

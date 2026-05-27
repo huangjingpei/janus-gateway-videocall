@@ -484,6 +484,38 @@ conf_DATA += ../conf/janus.plugin.videocall.jcfg.sample
 EXTRA_DIST += ../conf/janus.plugin.videocall.jcfg.sample
 endif
 
+
+
+if ENABLE_PLUGIN_P2P_VIDEOCALL
+plugin_LTLIBRARIES += plugins/libjanus_p2p_videocall.la
+plugins_libjanus_p2p_videocall_la_SOURCES = plugins/janus_p2p_videocall.c
+plugins_libjanus_p2p_videocall_la_CFLAGS = $(plugins_cflags)
+plugins_libjanus_p2p_videocall_la_LDFLAGS = $(plugins_ldflags)
+plugins_libjanus_p2p_videocall_la_LIBADD = $(plugins_libadd)
+conf_DATA += ../conf/janus.plugin.p2p_videocall.jcfg.sample
+EXTRA_DIST += ../conf/janus.plugin.p2p_videocall.jcfg.sample
+endif
+
+if ENABLE_PLUGIN_12N_VIDEOCALL
+plugin_LTLIBRARIES += plugins/libjanus_12n_videocall.la
+plugins_libjanus_12n_videocall_la_SOURCES = plugins/janus_12n_videocall.c
+plugins_libjanus_12n_videocall_la_CFLAGS = $(plugins_cflags)
+plugins_libjanus_12n_videocall_la_LDFLAGS = $(plugins_ldflags)
+plugins_libjanus_12n_videocall_la_LIBADD = $(plugins_libadd)
+conf_DATA += ../conf/janus.plugin.12n_videocall.jcfg.sample
+EXTRA_DIST += ../conf/janus.plugin.12n_videocall.jcfg.sample
+endif
+
+if ENABLE_PLUGIN_N21_VIDEOCALL
+plugin_LTLIBRARIES += plugins/libjanus_n21_videocall.la
+plugins_libjanus_n21_videocall_la_SOURCES = plugins/janus_n21_videocall.c
+plugins_libjanus_n21_videocall_la_CFLAGS = $(plugins_cflags)
+plugins_libjanus_n21_videocall_la_LDFLAGS = $(plugins_ldflags)
+plugins_libjanus_n21_videocall_la_LIBADD = $(plugins_libadd)
+conf_DATA += ../conf/janus.plugin.n21_videocall.jcfg.sample
+EXTRA_DIST += ../conf/janus.plugin.n21_videocall.jcfg.sample
+endif
+
 if ENABLE_PLUGIN_VIDEOROOM
 plugin_LTLIBRARIES += plugins/libjanus_videoroom.la
 plugins_libjanus_videoroom_la_SOURCES = plugins/janus_videoroom.c

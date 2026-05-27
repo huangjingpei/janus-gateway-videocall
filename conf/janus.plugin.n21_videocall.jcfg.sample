@@ -1,0 +1,16 @@
+# Configuration file for the N-to-1 videocall plugin (signaling only)
+#
+# This plugin implements an N-to-1 signaling-only video call:
+# multiple callers are queued and wait for the same callee to answer.
+# The callee can pick any one caller from the queue.  Callers that
+# have been waiting longer than the timeout are automatically hung up.
+#
+# wait_timeout = <seconds>, how long a caller may wait in the queue
+#                before being automatically hung up (default: 30)
+#
+# events = true|false, whether events should be sent to event handlers
+
+general: {
+	#wait_timeout = 30
+	#events = false
+}

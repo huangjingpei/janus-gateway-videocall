@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>Janus WebRTC Server: N-to-1 Queued Video Call Demo</title>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/webrtc-adapter/8.2.3/adapter.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.2/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="settings.js"></script>
+<script type="text/javascript" src="janus.js"></script>
+<script type="text/javascript" src="n21-videocall.js"></script>
+<script>
+	$(function() {
+		$(".fixed-top").load("navbar.html", function() {
+			$(".fixed-top li.dropdown").addClass("active");
+			$(".fixed-top a[href='n21-videocall.html']").addClass("active");
+		});
+		$(".footer").load("../footer.html");
+	});
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootswatch/5.3.2/cerulean/bootstrap.min.css" type="text/css"/>
+<link rel="stylesheet" href="../css/demo.css" type="text/css"/>
+<style>
+	#localvideo, #remotevideo {
+		width: 100%;
+		min-height: 280px;
+		background: #111;
+		border-radius: 8px;
+	}
+	.user-row { cursor: pointer; }
+	.user-row.table-active td { font-weight: 600; }
+	.log-panel {
+		height: 240px; overflow-y: auto;
+		font-family: Consolas, monospace; font-size: 13px;
+		white-space: pre-wrap; background: #f8f9fa;
+		border-radius: 8px; padding: 12px;
+	}
+	.video-placeholder {
+		min-height: 280px; display: flex;
+		align-items: center; justify-content: center;
+		background: #1f2329; color: #e9ecef; border-radius: 8px;
+	}
+	.queue-row:hover { background: #e9ecef; }
+	#queue-panel .card-header { background: #036; color: #fff; }
+</style>
+</head>
+<body>
+
+<a href="https://github.com/meetecho/janus-gateway"><img style="position:absolute; top:0; left:0; border:0; z-index:2001;" src="../forkme_left_darkblue_121621.png" alt="Fork me on GitHub"></a>
+
+<div class="navbar navbar-expand-lg fixed-top navbar-dark bg-primary"></div>
+
+<div class="container">
+	<div class="row">
+	<div class="col-md-12">
+			<div class="pb-2 mt-4 mb-2 border-bottom">
+				<h1>Plugin Demo: N-to-1 Queued Video Call
+					<button class="btn btn-secondary" autocomplete="off" id="start">Start</button>
+				</h1>
+			</div>
+			<div class="container" id="details">
+				<div class="row">
+					<div class="alert alert-info mt-2 mb-4">
+						This demo uses <strong>janus.plugin.n21_videocall</strong> (signaling-only, N-to-1 queued).
+						Multiple callers can call the same callee and wait in a queue. The callee sees the queue and can pick any caller to answer. Callers that wait too long are automatically hung up (default 30 s timeout).
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-md-12">
+						<h3>How This Demo Works</h3>
+						<p><strong>As a Caller:</strong> register, select an online callee and press <code>Call</code>. You will see your queue position. When the callee accepts you, the call starts. If you wait too long you will be automatically hung up.</p>
+						<p><strong>As a Callee:</strong> register, you will see the caller queue. Press <code>Accept</code> next to any caller to answer that call. You can only be in one call at a time.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="container hide" id="app">
+				<div class="row mt-4 g-3">
+					<!-- Left column -->
+					<div class="col-lg-4">
+						<div class="card">
+							<div class="card-header">Registration</div>
+							<div class="card-body">
+								<div class="mb-3">
+									<label for="username" class="form-label">Username</label>
+									<input class="form-control" type="text" id="username" autocomplete="off" placeholder="Choose a username" />
+								</div>
+								<div class="d-grid gap-2 d-md-flex">
+									<button class="btn btn-success" id="register">Register</button>
+									<button class="btn btn-outline-warning" id="unregister">Unregister</button>
+									<button class="btn btn-outline-secondary" id="refresh-users" disabled>Refresh</button>
+								</div>
+								<div class="mt-3">
+									<div>My username: <span class="badge bg-info" id="registered-user">not registered</span></div>
+									<div class="mt-2">Role: <span class="badge bg-secondary" id="my-role">-</span></div>
+									<div class="mt-2">Call state: <span class="badge bg-secondary" id="call-state">idle</span></div>
+									<div class="mt-2">PeerConnection: <span class="badge bg-secondary" id="pc-state">new</span></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Caller: call controls -->
+						<div class="card mt-3" id="caller-controls">
+							<div class="card-header">Call Controls (Caller)</div>
+							<div class="card-body">
+								<div class="mb-3">
+									<label for="call-mode" class="form-label">Mode</label>
+									<select class="form-select" id="call-mode">
+										<option value="sendrecv" selected>Send and receive</option>
+										<option value="sendonly">Send only</option>
+										<option value="recvonly">Receive only</option>
+									</select>
+								</div>
+								<div class="form-check">
+									<input class="form-check-input" type="checkbox" id="enable-audio" checked>
+									<label class="form-check-label" for="enable-audio">Capture audio</label>
+								</div>
+								<div class="form-check mb-3">
+									<input class="form-check-input" type="checkbox" id="enable-video" checked>
+									<label class="form-check-label" for="enable-video">Capture video</label>
+								</div>
+								<div class="d-grid gap-2">
+									<button class="btn btn-primary" id="call-btn" disabled>Call Selected User</button>
+									<button class="btn btn-danger" id="hangup-btn" disabled>Hangup</button>
+								</div>
+							</div>
+						</div>
+
+						<!-- Callee: queue controls -->
+						<div class="card mt-3 hide" id="callee-controls">
+							<div class="card-header">Queue Actions (Callee)</div>
+							<div class="card-body">
+								<div class="d-grid gap-2">
+									<button class="btn btn-primary" id="accept-queue-btn" disabled>Accept Selected Caller</button>
+									<button class="btn btn-outline-danger" id="reject-queue-btn" disabled>Reject Selected Caller</button>
+									<button class="btn btn-danger mt-2" id="hangup-btn-callee" disabled>Hangup Current Call</button>
+								</div>
+							</div>
+						</div>
+
+						<!-- Incoming call alert (when callee gets a new call while idle) -->
+						<div class="alert alert-warning mt-3 hide" id="incoming-call-panel">
+							<div><strong>Incoming call from <span id="incoming-caller"></span></strong></div>
+							<div class="mt-1">You are position #<span id="incoming-position"></span> in their queue.</div>
+							<div class="d-grid gap-2 d-md-flex mt-3">
+								<button class="btn btn-success" id="accept-incoming-btn">Accept</button>
+								<button class="btn btn-outline-danger" id="reject-incoming-btn">Reject</button>
+							</div>
+						</div>
+
+						<!-- Online users -->
+						<div class="card mt-3">
+							<div class="card-header d-flex justify-content-between align-items-center">
+								<span>Online Users</span>
+								<span class="badge bg-light text-dark" id="user-count">0</span>
+							</div>
+							<div class="card-body p-0">
+								<div class="table-responsive">
+									<table class="table table-hover mb-0">
+										<thead><tr><th>User</th><th>Status</th><th></th></tr></thead>
+										<tbody id="user-list"></tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+
+						<!-- My queue position (caller side) -->
+						<div class="card mt-3" id="my-queue-card">
+							<div class="card-header">My Queue Status</div>
+							<div class="card-body">
+								<div>Position: <span class="badge bg-warning text-dark" id="my-position">-</span></div>
+								<div class="mt-2">Queue length: <span id="queue-length">-</span></div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right column: video + log -->
+					<div class="col-lg-8">
+						<div class="card" id="queue-panel">
+							<div class="card-header d-flex justify-content-between align-items-center">
+								<span>Caller Queue (Callee View)</span>
+								<span class="badge bg-light text-dark" id="queue-count">0</span>
+							</div>
+							<div class="card-body p-0">
+								<div class="table-responsive">
+									<table class="table table-hover mb-0">
+										<thead><tr><th>#</th><th>Caller</th><th>Waiting</th><th></th></tr></thead>
+										<tbody id="queue-list"></tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+
+						<div class="row g-3 mt-1">
+							<div class="col-md-6">
+								<div class="card">
+									<div class="card-header">Local Video</div>
+									<div class="card-body">
+										<div id="local-placeholder" class="video-placeholder">No local media</div>
+										<video id="localvideo" autoplay playsinline muted class="hide"></video>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="card">
+									<div class="card-header">Remote Video</div>
+									<div class="card-body">
+										<div id="remote-placeholder" class="video-placeholder">No remote media</div>
+										<video id="remotevideo" autoplay playsinline class="hide"></video>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="card mt-3">
+							<div class="card-header">Event Log</div>
+							<div class="card-body">
+								<div class="log-panel" id="event-log"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<hr>
+	<div class="footer"></div>
+</div>
+
+</body>
+</html>
